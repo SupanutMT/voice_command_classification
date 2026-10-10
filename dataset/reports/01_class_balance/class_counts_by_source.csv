@@ -1,0 +1,23 @@
+cls,speech_commands,mswc,mswc_joined,sc_noise_gain,synthetic
+move,0,1022,0,0,0
+pick,0,518,0,0,0
+grab,0,159,0,0,0
+blue box,0,0,318,0,0
+green box,0,0,361,0,0
+red box,0,0,506,0,0
+black box,0,0,329,0,0
+hand,0,2864,0,0,0
+station,0,3996,0,0,0
+base,0,1029,0,0,0
+forward,1452,1022,0,0,0
+backward,1574,24,0,0,0
+left,3596,5151,0,0,0
+right,3560,6948,0,0,0
+place,0,847,0,0,0
+drop,0,523,0,0,0
+yes,3848,3258,0,0,0
+no,3711,0,0,0,0
+home,0,5649,0,0,0
+stop,3656,2344,0,0,0
+_unknown_,7827,29181,0,0,0
+_silence_,573,0,0,600,300

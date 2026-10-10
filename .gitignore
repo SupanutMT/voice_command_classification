@@ -1,0 +1,27 @@
+# data never goes into git
+dataset/raw/*
+dataset/interim/*
+dataset/generated_dataset/*
+workspace/*/imported_dataset/*
+!dataset/raw/.gitkeep
+!dataset/interim/.gitkeep
+!dataset/generated_dataset/.gitkeep
+!workspace/*/imported_dataset/.gitkeep
+*.wav
+*.opus
+*.zip
+*.tar.gz
+*.npy
+*.npz
+*.pt
+*.pth
+*.ckpt
+
+# per-member outputs
+workspace/*/**/outputs/
+workspace/*/**/cache/
+
+# python / notebooks
+__pycache__/
+.ipynb_checkpoints/
+.venv/
