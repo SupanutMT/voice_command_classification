@@ -32,6 +32,13 @@ ignored by git. Clear notebook outputs before you commit.
 | 2026-10-14 | `dtw_knn/dtw_5fold.ipynb` | DTW + 1-NN, 30 templates/class | 5 | 0.479 ± 0.019 | acc 0.487; 3.4 MB; 103 ms/clip |
 
 All on all 23,193 train clips with the fixed folds; `test.csv` not used.
+
+Tuned SVM, all 4 team metrics (mean ± std over 5 folds): accuracy 0.670 ± 0.009, macro precision
+0.629 ± 0.008, macro recall 0.661 ± 0.018, macro-F1 0.636 ± 0.008.
+
+**For the team report:** `classical_ml/team_report/` holds the tuned SVM in the format of
+`supanut/validation/cv_tools.py` (`svm_tuned_nested_cv_folds/oof/cost.csv`). Copy the three files into
+`workspace/supanut/validation/outputs/cv/` and `04_report.ipynb` includes it.
 Comparison charts: `compare_methods.ipynb`.
 
 ## EDA findings (`eda/findings.ipynb`)
