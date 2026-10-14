@@ -2,7 +2,7 @@
 
 This folder holds the **code** that turns the raw open datasets into `dataset_v1.zip`.
 The data folders (`raw/`, `interim/`, `generated_dataset/`) exist only on Supanut's PC
-(about 3 GB). In git they are empty placeholders.
+(about 9.5 GB). In git they are empty placeholders.
 
 ```text
 dataset/
