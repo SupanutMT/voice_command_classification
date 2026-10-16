@@ -1,7 +1,7 @@
 """
 evaluate.py - the same metrics and the same results file for every model
 
-    s = scores(y_true, y_pred)              accuracy, macro-F1 (headline), per-class recall
+    s = scores(y_true, y_pred)              accuracy, macro-F1 (headline), macro precision / recall, per-class recall
     summary(fold_scores)                    mean +- std over folds
     ms = ms_per_clip(predict_fn, X)         prediction time (for the microcontroller story)
     save_results(rows, model, member)       one CSV per run in outputs/, common format
@@ -12,20 +12,26 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from sklearn.metrics import accuracy_score, confusion_matrix, f1_score, recall_score
+from sklearn.metrics import accuracy_score, confusion_matrix, f1_score, precision_score, recall_score
 
 from .data import CLASSES
 
-RESULT_COLUMNS = ["member", "model", "fold", "accuracy", "macro_f1", "n_train", "n_eval",
-                  "params", "ms_per_clip", "notes", "time"]
+RESULT_COLUMNS = ["member", "model", "fold", "accuracy", "macro_f1", "macro_precision", "macro_recall",
+                  "n_train", "n_eval", "params", "ms_per_clip", "notes", "time"]
 
 
 def scores(y_true, y_pred, labels=CLASSES):
-    """y_true / y_pred: class names. returns a dict"""
+    """
+    y_true / y_pred: class names. returns a dict
+    'macro' = computed for every class, then a plain average (every class counts the same).
+    macro recall is also called balanced accuracy.
+    """
     present = [c for c in labels if c in set(y_true)]
     return {
         "accuracy": accuracy_score(y_true, y_pred),
         "macro_f1": f1_score(y_true, y_pred, labels=present, average="macro", zero_division=0),
+        "macro_precision": precision_score(y_true, y_pred, labels=present, average="macro", zero_division=0),
+        "macro_recall": recall_score(y_true, y_pred, labels=present, average="macro", zero_division=0),
         "recall": dict(zip(present, recall_score(y_true, y_pred, labels=present,
                                                  average=None, zero_division=0))),
     }
@@ -39,9 +45,9 @@ def confusion(y_true, y_pred, labels=CLASSES):
 
 
 def summary(fold_scores):
-    """list of scores() dicts -> table with mean and std of accuracy and macro-F1"""
+    """list of scores() dicts -> table with mean and std (over folds) of every metric present"""
     df = pd.DataFrame(fold_scores)
-    cols = [c for c in ["accuracy", "macro_f1", "ms_per_clip"] if c in df]
+    cols = [c for c in ["accuracy", "macro_f1", "macro_precision", "macro_recall", "ms_per_clip"] if c in df]
     return df[cols].agg(["mean", "std"]).round(4)
 
 
@@ -55,8 +61,9 @@ def ms_per_clip(predict_fn, X, n=200):
 
 def save_results(rows, model, member, out_dir="outputs", notes=""):
     """
-    rows: one dict per fold with at least fold, accuracy, macro_f1 (+ optional n_train,
-    n_eval, params, ms_per_clip). writes outputs/results_<member>_<model>_<time>.csv
+    rows: one dict per fold with at least fold, accuracy, macro_f1 (+ optional macro_precision,
+    macro_recall, n_train, n_eval, params, ms_per_clip; missing ones are left empty).
+    writes outputs/results_<member>_<model>_<time>.csv
     """
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     df = pd.DataFrame(rows)
