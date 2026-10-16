@@ -7,7 +7,7 @@ so every model keeps the same data, features and metrics.
 |---|---|
 | `data.py` | `find_dataset()`, `load_train()`, `load_test()`, `load_details()`, `load_audio(df)`, `load_wav(path)`, `get_folds(df)`, `small_subset(df, n)`, `CLASSES` |
 | `features.py` | `logmel(x)` (40×101), `mfcc(x)` (13×101), `normalise(F)`, `mfcc_stats(x)` (52), `batch(fn, X)`, `cached(name, fn)` |
-| `evaluate.py` | `scores()` (accuracy, **macro-F1**, per-class recall), `confusion()`, `summary()`, `ms_per_clip()`, `save_results()` |
+| `evaluate.py` | `scores()` (accuracy, **macro-F1**, macro precision, macro recall, per-class recall), `confusion()`, `summary()`, `ms_per_clip()`, `save_results()` |
 | `plots.py` | `style()`, `class_counts()`, `wave_and_spectrogram()`, `confusion_matrix()`, `fold_scores()` |
 
 ## Use it from a notebook

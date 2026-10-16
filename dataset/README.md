@@ -2,7 +2,7 @@
 
 This folder holds the **code** that turns the raw open datasets into `dataset_v1.zip`.
 The data folders (`raw/`, `interim/`, `generated_dataset/`) exist only on Supanut's PC
-(about 3 GB). In git they are empty placeholders.
+(about 9.5 GB). In git they are empty placeholders.
 
 ```text
 dataset/
@@ -27,8 +27,13 @@ dataset/
 ├── raw/                     source data, untouched (local only)
 ├── interim/                 cleaned clips + manifests, shared by every version (local only)
 ├── generated_dataset/       built releases (local only)
-└── reports/                 EDA charts and tables of the cleaning step (in git)
+├── reports/                 EDA charts and tables of the cleaning step (in git)
+└── summarize_data_preparation/   walkthrough notebooks: how dataset_v1 was made, step by step
 ```
+
+**New here? Start with `summarize_data_preparation/00_data_preparation_walkthrough.ipynb`.**
+It follows two real clips from the download to `dataset_v1`, with the code of every stage,
+before/after plots and audio. See `summarize_data_preparation/README.md`.
 
 Run every script from this `dataset/` folder as a module (environment: `torch_env`):
 
@@ -57,7 +62,7 @@ a summary at the end. A future `build_v2.py` only needs its own settings. It reu
 3. **More `_silence_`.** The 6 background-noise files were split into 10 s blocks (one
    group each), plus 600 gain-scaled cuts (−20..0 dB) and 300 low-level synthetic
    white / pink / brown noise clips: 73 groups instead of 6.
-4. **Quality check** of every clip (`reports/qc_reject_reasons.csv`): decode errors,
+4. **Quality check** of every clip (`reports/03_quality_check/qc_reject_reasons.csv`): decode errors,
    invalid MSWC labels, too quiet (not for silence), clipped, too short, no or too
    little speech, and words **cut off at the clip edge**. 4,700 of 101,446 clips
    removed. The cut-off check was confirmed by listening.
