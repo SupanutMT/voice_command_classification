@@ -1,0 +1,6 @@
+,accuracy,accuracy,macro_f1,macro_f1,precision,precision,recall,recall,memory_kb,memory_kb,ms_per_clip,ms_per_clip
+,mean,std,mean,std,mean,std,mean,std,mean,std,mean,std
+templates_per_class,,,,,,,,,,,,
+10,0.4602,0.0207,0.4592,0.023,0.5226,0.0256,0.4603,0.0207,1128.3594,0.0,152.8567,17.3682
+30,0.5339,0.0108,0.5284,0.0109,0.5839,0.0131,0.534,0.0108,3385.0781,0.0,547.6424,111.1238
+100,0.6208,0.0145,0.6122,0.0113,0.6728,0.014,0.6211,0.0139,11266.1555,24.4902,1517.1894,402.669
