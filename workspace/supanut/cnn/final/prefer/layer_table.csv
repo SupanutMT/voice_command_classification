@@ -1,0 +1,22 @@
+layer,type,output shape,parameters
+stem,Conv1d,"(16, 101)",1920
+blocks.0.main.0,Conv1d,"(24, 51)",3456
+blocks.0.main.1,BatchNorm1d,"(24, 51)",48
+blocks.0.main.2,ReLU,"(24, 51)",0
+blocks.0.main.3,Conv1d,"(24, 51)",5184
+blocks.0.main.4,BatchNorm1d,"(24, 51)",48
+blocks.0.shortcut.0,Conv1d,"(24, 51)",384
+blocks.0.shortcut.1,BatchNorm1d,"(24, 51)",48
+blocks.0.relu,ReLU,"(24, 51)",0
+blocks.1.main.0,Conv1d,"(32, 26)",6912
+blocks.1.main.1,BatchNorm1d,"(32, 26)",64
+blocks.1.main.2,ReLU,"(32, 26)",0
+blocks.1.main.3,Conv1d,"(32, 26)",9216
+blocks.1.main.4,BatchNorm1d,"(32, 26)",64
+blocks.1.shortcut.0,Conv1d,"(32, 26)",768
+blocks.1.shortcut.1,BatchNorm1d,"(32, 26)",64
+blocks.1.relu,ReLU,"(32, 26)",0
+head.0,AdaptiveAvgPool1d,"(32, 1)",0
+head.1,Flatten,"(32,)",0
+head.2,Dropout,"(32,)",0
+head.3,Linear,"(22,)",726

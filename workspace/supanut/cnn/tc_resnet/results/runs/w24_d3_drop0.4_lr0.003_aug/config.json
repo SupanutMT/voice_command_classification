@@ -1,0 +1,12 @@
+{
+  "name": "w24_d3_drop0.4_lr0.003_aug",
+  "model": "tc_resnet",
+  "width": 24,
+  "depth": 3,
+  "dropout": 0.4,
+  "epochs": 30,
+  "batch": 128,
+  "seed": 0,
+  "lr": 0.003,
+  "aug": true
+}

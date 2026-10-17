@@ -1,0 +1,9 @@
+rank,config,macro_f1_mean,macro_f1_std,accuracy_mean,accuracy_std,macro_precision_mean,macro_precision_std,macro_recall_mean,macro_recall_std,params,size_kb,ms_per_clip,seconds,lost_folds_vs_top,chosen,reason
+1,w128_d3_drop0.2_lr0.003_noaug,0.8658,0.0092,0.8753,0.0072,0.855,0.009,0.8825,0.0096,299670.0,1170.5859,1.9618,182.56,0,yes,highest mean macro-F1
+2,w64_d3_drop0.2_lr0.003_noaug,0.8177,0.0096,0.8341,0.0073,0.8014,0.0087,0.8467,0.0101,76118.0,297.3359,1.0089,252.14,5,,more than 1 std below the top
+3,w128_d3_drop0.2_lr0.01_aug,0.8163,0.0099,0.8417,0.0074,0.7937,0.0108,0.8588,0.011,299670.0,1170.5859,2.2891,187.94,5,,more than 1 std below the top
+4,w128_d3_drop0.2_lr0.003_aug,0.7617,0.007,0.7984,0.0092,0.7394,0.0068,0.8157,0.0073,299670.0,1170.5859,2.0923,187.6,5,,more than 1 std below the top
+5,w128_d3_drop0.4_lr0.003_aug,0.7283,0.0098,0.7721,0.0094,0.7063,0.0085,0.7866,0.0123,299670.0,1170.5859,2.1484,188.84,5,,more than 1 std below the top
+6,w32_d3_drop0.2_lr0.003_noaug,0.7278,0.0097,0.7543,0.0087,0.7092,0.0098,0.7728,0.0116,19638.0,76.7109,0.6053,144.32,5,,more than 1 std below the top
+7,w128_d3_drop0.2_lr0.001_aug,0.6558,0.011,0.7073,0.0123,0.6416,0.0106,0.7187,0.0113,299670.0,1170.5859,2.0583,188.38,5,,more than 1 std below the top
+8,w64_d2_drop0.2_lr0.003_noaug,0.4957,0.0128,0.5364,0.0163,0.4907,0.0117,0.5577,0.0124,39126.0,152.8359,0.806,231.64,5,,more than 1 std below the top

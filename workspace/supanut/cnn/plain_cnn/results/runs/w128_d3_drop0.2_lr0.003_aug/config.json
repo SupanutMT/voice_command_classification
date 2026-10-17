@@ -1,0 +1,12 @@
+{
+  "name": "w128_d3_drop0.2_lr0.003_aug",
+  "model": "plain_cnn",
+  "width": 128,
+  "depth": 3,
+  "dropout": 0.2,
+  "epochs": 30,
+  "batch": 128,
+  "seed": 0,
+  "lr": 0.003,
+  "aug": true
+}
