@@ -53,7 +53,14 @@ Comparison charts: `compare_methods.ipynb`.
 | SVM | 25 (C 3–300 × gamma 0.0003–0.03) | C = 30, gamma = 0.003 | 0.637 ± 0.007 | **0.640** | 0.677 | 0.628 / 0.668 | 8.9 MB |
 | Random Forest | 12 (min_samples_leaf 1–10 × max_features sqrt/0.2/0.4) | leaf = 2, max_features = 0.4 | 0.547 ± 0.014 | **0.548** | 0.607 | 0.576 / 0.543 | 543 MB |
 
-Per-setting 5-fold tables: `classical_ml/team_report/svm_grid_5fold.csv`, `rf_grid_5fold.csv`.
+Per-setting 5-fold tables (macro-F1 per fold): `classical_ml/team_report/svm_grid_5fold.csv`, `rf_grid_5fold.csv`.
+All 4 metrics (accuracy, macro precision, macro recall, macro-F1) for every setting: `*_grid_5fold_all_metrics.csv`
+(mean ± std) and `*_grid_5fold_all_metrics_per_fold.csv` (every fold).
+
+| best setting, 5-fold mean ± std | accuracy | macro precision | macro recall | macro-F1 |
+|---|---|---|---|---|
+| SVM C = 30, gamma = 0.003 | 0.671 ± 0.007 | 0.629 ± 0.008 | 0.665 ± 0.011 | 0.637 ± 0.007 |
+| Random Forest leaf = 2, max_features = 0.4 | 0.602 ± 0.008 | 0.575 ± 0.025 | 0.543 ± 0.012 | 0.547 ± 0.014 |
 Test results: `team_report/final_test_svm_rf.csv` (+ predictions). `test.csv` was used once, after the settings were fixed.
 The final settings are the same ones nested CV picked, and test scores match the CV scores (no overfitting to the folds).
 
