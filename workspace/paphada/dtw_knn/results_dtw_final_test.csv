@@ -1,0 +1,2 @@
+templates_per_class,n_templates,n_test,accuracy,macro_f1,precision,recall
+100,2200,2012,0.577037773359841,0.569091198663572,0.6190953047716768,0.588329776805094
