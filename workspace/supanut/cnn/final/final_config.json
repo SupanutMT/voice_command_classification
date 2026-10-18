@@ -1,0 +1,17 @@
+{
+  "model": "tc_resnet",
+  "source_run": "tc_resnet/results/runs/w24_d3_drop0.2_lr0.003_noaug",
+  "config": {
+    "name": "w24_d3_drop0.2_lr0.003_noaug",
+    "model": "tc_resnet",
+    "width": 24,
+    "depth": 3,
+    "dropout": 0.2,
+    "epochs": 30,
+    "batch": 128,
+    "seed": 0,
+    "lr": 0.003,
+    "aug": false
+  },
+  "reason": "highest mean macro-F1 (among the best config of each CNN, by CV only)"
+}

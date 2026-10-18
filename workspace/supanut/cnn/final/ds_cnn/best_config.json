@@ -1,0 +1,31 @@
+{
+  "run": "ds_cnn/results/runs/w128_d4_drop0.2_lr0.003_noaug",
+  "config": {
+    "name": "w128_d4_drop0.2_lr0.003_noaug",
+    "model": "ds_cnn",
+    "width": 128,
+    "depth": 4,
+    "dropout": 0.2,
+    "epochs": 30,
+    "batch": 128,
+    "seed": 0,
+    "lr": 0.003,
+    "aug": false
+  },
+  "cv": {
+    "macro_f1": 0.899,
+    "accuracy": 0.9067,
+    "macro_precision": 0.8977,
+    "macro_recall": 0.9036
+  },
+  "cv_std": {
+    "macro_f1": 0.0051,
+    "accuracy": 0.0031,
+    "macro_precision": 0.0054,
+    "macro_recall": 0.0072
+  },
+  "params": 77206,
+  "size_kb": 301.6,
+  "ms_per_clip": 1.94,
+  "reason": "highest mean macro-F1"
+}

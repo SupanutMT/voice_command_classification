@@ -1,0 +1,31 @@
+{
+  "run": "tc_resnet/results/runs/w24_d3_drop0.2_lr0.003_noaug",
+  "config": {
+    "name": "w24_d3_drop0.2_lr0.003_noaug",
+    "model": "tc_resnet",
+    "width": 24,
+    "depth": 3,
+    "dropout": 0.2,
+    "epochs": 30,
+    "batch": 128,
+    "seed": 0,
+    "lr": 0.003,
+    "aug": false
+  },
+  "cv": {
+    "macro_f1": 0.9125,
+    "accuracy": 0.9192,
+    "macro_precision": 0.9118,
+    "macro_recall": 0.9142
+  },
+  "cv_std": {
+    "macro_f1": 0.0086,
+    "accuracy": 0.0067,
+    "macro_precision": 0.0079,
+    "macro_recall": 0.0101
+  },
+  "params": 124606,
+  "size_kb": 486.7,
+  "ms_per_clip": 0.7,
+  "reason": "highest mean macro-F1"
+}

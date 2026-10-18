@@ -1,0 +1,5 @@
+,cv_mean,cv_std,test
+macro_f1,0.8944,0.0094,0.8954
+accuracy,0.9001,0.0067,0.9054
+macro_precision,0.8847,0.0118,0.8873
+macro_recall,0.9085,0.0075,0.9068
