@@ -1,2 +1,2 @@
-model,setting_id,params,macro_f1,accuracy,macro_precision,macro_recall,fit_time_s,predict_time_s,ms_per_clip,n_test,eval_set
-DTW + 1-NN,100 templates/class,"{""templates_per_class"": 100, ""k"": 1}",0.569091198663572,0.577037773359841,0.6190953047716768,0.588329776805094,,,,2012,"balanced 2,012-clip subset of test.csv (up to 100/class)"
+model,setting_id,params,macro_f1,accuracy,macro_precision,macro_recall,fit_time_s,predict_time_s,ms_per_clip,n_test,eval_set,size_kb
+DTW + 1-NN,100 templates/class,"{""templates_per_class"": 100, ""k"": 1}",0.569091198663572,0.577037773359841,0.6190953047716768,0.588329776805094,,,,2012,"balanced 2,012-clip subset of test.csv (up to 100/class)",11283.59375

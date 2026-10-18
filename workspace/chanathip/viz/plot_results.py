@@ -17,6 +17,7 @@ Charts (1920x1080-friendly, 200 dpi, one fixed color per model everywhere):
     06_per_class_f1.png         per-class test F1, models x classes
     07_f1_vs_inference.png      test macro-F1 vs inference ms/clip (log x)
     08_cnn_designs.png          best config of each CNN design (side table)
+    09_f1_vs_size.png           test macro-F1 vs model size (log x), STM32 RAM line at 512 KB
 """
 import json
 from pathlib import Path
@@ -112,6 +113,7 @@ def load():
         sel = m["cv"][m["cv"].setting_id == m["test"].setting_id]
         assert len(sel) == 5, f"{name}: selected setting has {len(sel)} CV folds"
         m["sel"] = sel.sort_values("fold")
+        m["params"] = json.loads(m["test"].params) if isinstance(m["test"].params, str) else {}
         m["cv_comparable"] = m["cv"].eval_set.astype(str).str.startswith("full").all()      # full folds
         m["test_comparable"] = str(m["test"].eval_set).startswith("full")                    # full test.csv
         m["mark"] = "" if m["cv_comparable"] and m["test_comparable"] else "†"
@@ -486,8 +488,66 @@ def cnn_designs():
     return t
 
 
+# ---------------------------------------------------------------- 9. F1 vs model size
+STM32_KB = 512
+DESIGN_NAMES = {"tc_resnet": "TC-ResNet", "ds_cnn": "DS-CNN", "plain_cnn": "Plain CNN"}
+
+
+def f1_vs_size(data):
+    rows = [m for m in ranked(data) if "size_kb" in m["test"] and pd.notna(m["test"].size_kb)]
+    skipped = [m["name"] for m in data.values() if m not in rows]
+    for name in skipped:
+        print(f"  chart 9: {name} left out (no model size in results)")
+    if not rows:
+        return skipped
+    fig, ax = plt.subplots(figsize=WIDE)
+    fig.subplots_adjust(left=0.09, right=0.97, top=0.8, bottom=0.22)
+    ax.axvline(STM32_KB, color=INK2, lw=1.5, ls="--", zorder=1)
+    ax.text(STM32_KB * 1.08, 0.03, f"STM32 RAM ({STM32_KB} KB)", transform=ax.get_xaxis_transform(),
+            va="bottom", ha="left", fontsize=12, color=INK2)
+    dp = RESULTS / "cnn" / "cnn_designs.csv"
+    if "cnn" in data and dp.exists():
+        d = pd.read_csv(dp)
+        ax.scatter(d.params * 4 / 1024, d.test_macro_f1, s=70, facecolor="none", edgecolor=data["cnn"]["color"],
+                   lw=1.6, zorder=2, label="best config of each CNN design (hollow)")
+        for _, r in d.iterrows():
+            if r.model != data["cnn"]["params"]["model"]:
+                left = r.params * 4 / 1024 < STM32_KB
+                ax.annotate(DESIGN_NAMES.get(r.model, r.model), (r.params * 4 / 1024, r.test_macro_f1),
+                            xytext=(-10, -2) if left else (10, -2), textcoords="offset points",
+                            ha="right" if left else "left", va="top", fontsize=11, color=INK2)
+    for m in rows:
+        x, y = m["test"].size_kb, m["test"].macro_f1
+        ax.scatter([x], [y], s=220, color=m["color"], edgecolor=SURFACE, lw=2, zorder=3)
+        sub = "" if m["test_comparable"] else "  (test: balanced subset)"
+        size = f"{x / 1024:,.1f} MB" if x >= 1024 else f"{x:,.0f} KB"
+        pos = {"cnn": ((16, 8), "left", "bottom"), "svm": ((14, 4), "left", "bottom"),
+               "dtw": ((14, -4), "left", "top"), "random_forest": ((0, 14), "center", "bottom")}
+        xy, ha, va = pos.get(m["slug"], ((14, 0), "left", "center"))
+        label = f"{m['name']} (TC-ResNet)" if m["slug"] == "cnn" else f"{m['name']}{m['mark']}{sub}"
+        label = label.replace(sub, "") if sub else label
+        ax.annotate(f"{label}\nF1 {y:.3f} · {size}{sub}", (x, y), xytext=xy, textcoords="offset points",
+                    ha=ha, va=va, fontsize=12, color=INK)
+    ax.set_xscale("log")
+    ax.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:,.0f}"))
+    ax.set_xlim(100, 3e6); ax.set_ylim(0.4, 1.0)
+    ax.set_xlabel("Model size (KB, log scale)"); ax.set_ylabel("Test macro-F1")
+    ax.legend(loc="upper right", fontsize=11)
+    fig.text(0.012, 0.92, "Accuracy vs memory: test macro-F1 vs model size", fontsize=18, weight="bold")
+    fig.text(0.012, 0.865, "Left of the dashed line fits in the robot microcontroller's RAM. Up and to the left is better.",
+             fontsize=13, color=INK2)
+    note = ("SVM/RF = pickled sklearn file; CNN/DTW = raw float32 weights. Weights only.\n"
+            "KB = 1,024 bytes. y-axis starts at 0.4.")
+    if caveat(rows):
+        note += "\n" + caveat(rows)
+        fig.subplots_adjust(bottom=0.27)
+    footnote(fig, note)
+    save(fig, "09_f1_vs_size.png")
+    return skipped
+
+
 # ---------------------------------------------------------------- markdown summary
-def summary(data, pc, designs):
+def summary(data, pc, designs, size_skipped=()):
     lines = ["## Results summary (copy for Canva)", "",
              "| Model | Selected setting | CV macro-F1 (mean ± std) | Test macro-F1 | Test accuracy | "
              "Test macro P | Test macro R | Test set | ms/clip |",
@@ -518,6 +578,22 @@ def summary(data, pc, designs):
                          f"{r.test_macro_f1:.3f} | {r.test_accuracy:.3f} | {int(r.params):,} | {r.ms_per_clip:.2f} |")
         lines.append("")
         lines.append("Source: `results/cnn/cnn_designs.csv` = " + data["cnn"]["sources"].get("cnn_designs.csv", ""))
+    sized = [m for m in ranked(data) if "size_kb" in m["test"] and pd.notna(m["test"].size_kb)]
+    if sized:
+        lines += ["", "### Model size (chart 9)", "", "| Model | Size (KB) | Test macro-F1 | Fits 512 KB? | Size source |",
+                  "|---|---|---|---|---|"]
+        for m in sized:
+            t = m["test"]
+            lines.append(f"| {m['name']}{m['mark']} | {t.size_kb:,.1f} | {t.macro_f1:.3f} | "
+                         f"{'yes' if t.size_kb <= STM32_KB else 'no'} | {m['sources'].get('test_results.size_kb', '')} |")
+        if designs is not None:
+            for _, r in designs.iterrows():
+                lines.append(f"| CNN design {DESIGN_NAMES.get(r.model, r.model)} (hollow dot) | {r.params * 4 / 1024:,.1f} | "
+                             f"{r.test_macro_f1:.3f} | {'yes' if r.params * 4 / 1024 <= STM32_KB else 'no'} | "
+                             f"{int(r.params):,} params × 4 bytes / 1024, `results/cnn/cnn_designs.csv` |")
+        lines += ["", "KB = 1,024 bytes. Weights only (no activations, features or code)."]
+        if size_skipped:
+            lines.append("Left out of chart 9 (no size): " + ", ".join(size_skipped))
     if pc is not None:
         lines += ["", "### Per-class test F1 (chart 6)", "",
                   "| Class | " + " | ".join(pc.index) + " |", "|---|" + "---|" * len(pc.index)]
@@ -544,7 +620,8 @@ def main():
     pc = per_class(data)
     f1_vs_speed(data)
     designs = cnn_designs()
-    summary(data, pc, designs)
+    size_skipped = f1_vs_size(data)
+    summary(data, pc, designs, size_skipped)
 
 
 if __name__ == "__main__":

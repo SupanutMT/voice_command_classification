@@ -1,2 +1,2 @@
-model,setting_id,params,macro_f1,accuracy,macro_precision,macro_recall,fit_time_s,predict_time_s,ms_per_clip,n_test,eval_set
-Random Forest,"leaf=2, mf=0.4","{""min_samples_leaf"": 2, ""max_features"": 0.4}",0.5476717250788335,0.6067104808024905,0.5757499730126715,0.5434435104959507,,,0.1593547948868945,5782,"full test.csv (5,782 clips)"
+model,setting_id,params,macro_f1,accuracy,macro_precision,macro_recall,fit_time_s,predict_time_s,ms_per_clip,n_test,eval_set,size_kb
+Random Forest,"leaf=2, mf=0.4","{""min_samples_leaf"": 2, ""max_features"": 0.4}",0.5476717250788335,0.6067104808024905,0.5757499730126715,0.5434435104959507,,,0.1593547948868945,5782,"full test.csv (5,782 clips)",555546.45703125

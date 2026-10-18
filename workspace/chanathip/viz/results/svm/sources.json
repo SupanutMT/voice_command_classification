@@ -16,6 +16,7 @@
   "test_results (4 metrics, ms_per_clip, n_test)": "origin/kla@90027ac:workspace/harris/classical_ml/team_report/final_test_svm_rf.csv",
   "test_results.ms_per_clip note": "batch predict on precomputed MFCC stats (evaluate.ms_per_clip, 200 clips)",
   "test_results.fit_time_s / predict_time_s": "not saved",
+  "test_results.size_kb": "origin/kla@90027ac:workspace/harris/classical_ml/team_report/final_test_svm_rf.csv column size_kb = len(pickle.dumps(model)) / 1024 (pickled scikit-learn pipeline, as reported)",
   "test_predictions": "origin/kla@90027ac:workspace/harris/classical_ml/team_report/final_test_predictions_svm_rf.csv (column `svm`)",
   "checks": "selected = highest mean CV macro-F1 of the grid; test metrics re-computed from predictions match"
 }

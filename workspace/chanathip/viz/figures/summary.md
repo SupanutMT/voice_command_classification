@@ -23,6 +23,7 @@ Std = sample std (ddof 1) over the 5 folds of the selected setting.
 - test_results.fit_time_s: not saved (final retrain time not recorded)
 - test_results.predict_time_s: not saved
 - test_predictions: origin/workspace/supanut@e891191:workspace/supanut/cnn/final/tc_resnet/test_predictions.csv
+- test_results.size_kb: 124,606 params x 4 bytes (float32) / 1024; params from origin/workspace/supanut@e891191:workspace/supanut/cnn/final/comparison.csv (same value in test_scores.csv)
 - excluded: final/prefer/ (picked for model size, not by the protocol)
 - checks: selected = highest mean CV macro-F1 of all 24 configs; test metrics re-computed from predictions match
 - cnn_designs.csv: origin/workspace/supanut@e891191:workspace/supanut/cnn/final/comparison.csv
@@ -37,6 +38,7 @@ Std = sample std (ddof 1) over the 5 folds of the selected setting.
 - test_results (4 metrics, ms_per_clip, n_test): origin/kla@90027ac:workspace/harris/classical_ml/team_report/final_test_svm_rf.csv
 - test_results.ms_per_clip note: batch predict on precomputed MFCC stats (evaluate.ms_per_clip, 200 clips)
 - test_results.fit_time_s / predict_time_s: not saved
+- test_results.size_kb: origin/kla@90027ac:workspace/harris/classical_ml/team_report/final_test_svm_rf.csv column size_kb = len(pickle.dumps(model)) / 1024 (pickled scikit-learn pipeline, as reported)
 - test_predictions: origin/kla@90027ac:workspace/harris/classical_ml/team_report/final_test_predictions_svm_rf.csv (column `svm`)
 - checks: selected = highest mean CV macro-F1 of the grid; test metrics re-computed from predictions match
 
@@ -47,6 +49,7 @@ Std = sample std (ddof 1) over the 5 folds of the selected setting.
 - test_results (4 metrics, n_test): origin/chingching@d4ec845:workspace/paphada/dtw_knn/results_dtw_final_test.csv
 - test_results.eval_set: small_subset(test, 100, seed=1) = 2,012 clips, NOT the full 5,782-clip test set
 - test_results.ms_per_clip: not measured on test (CV timings are on one laptop core), left empty
+- test_results.size_kb: 2,200 templates (n_templates in origin/chingching@d4ec845:workspace/paphada/dtw_knn/results_dtw_final_test.csv) x 5,252 bytes (13 MFCC x 101 frames x 4 bytes float32) / 1024; equals memory_kb for 100/class in results_dtw_cv_by_fold.csv
 - test_predictions: not saved - pending the full-test rerun (dtw_full_test.py)
 - checks: selected = highest mean CV macro-F1 (100/class, the largest value tried)
 
@@ -60,6 +63,7 @@ Std = sample std (ddof 1) over the 5 folds of the selected setting.
 - test_results (4 metrics, ms_per_clip, n_test): origin/kla@90027ac:workspace/harris/classical_ml/team_report/final_test_svm_rf.csv
 - test_results.ms_per_clip note: batch predict on precomputed MFCC stats (evaluate.ms_per_clip, 200 clips)
 - test_results.fit_time_s / predict_time_s: not saved
+- test_results.size_kb: origin/kla@90027ac:workspace/harris/classical_ml/team_report/final_test_svm_rf.csv column size_kb = len(pickle.dumps(model)) / 1024 (pickled scikit-learn pipeline, as reported)
 - test_predictions: origin/kla@90027ac:workspace/harris/classical_ml/team_report/final_test_predictions_svm_rf.csv (column `random_forest`)
 - checks: selected = highest mean CV macro-F1 of the grid; test metrics re-computed from predictions match
 
@@ -74,6 +78,20 @@ Per-class F1 (chart 6) and confusion matrices (chart 5) are computed by plot_res
 | plain_cnn | w128_d3_drop0.2_lr0.003_noaug | 0.866 ± 0.009 | 0.878 | 0.889 | 299,670 | 2.17 |
 
 Source: `results/cnn/cnn_designs.csv` = origin/workspace/supanut@e891191:workspace/supanut/cnn/final/comparison.csv
+
+### Model size (chart 9)
+
+| Model | Size (KB) | Test macro-F1 | Fits 512 KB? | Size source |
+|---|---|---|---|---|
+| CNN | 486.7 | 0.913 | yes | 124,606 params x 4 bytes (float32) / 1024; params from origin/workspace/supanut@e891191:workspace/supanut/cnn/final/comparison.csv (same value in test_scores.csv) |
+| SVM | 9,143.5 | 0.640 | no | origin/kla@90027ac:workspace/harris/classical_ml/team_report/final_test_svm_rf.csv column size_kb = len(pickle.dumps(model)) / 1024 (pickled scikit-learn pipeline, as reported) |
+| DTW + 1-NN† | 11,283.6 | 0.569 | no | 2,200 templates (n_templates in origin/chingching@d4ec845:workspace/paphada/dtw_knn/results_dtw_final_test.csv) x 5,252 bytes (13 MFCC x 101 frames x 4 bytes float32) / 1024; equals memory_kb for 100/class in results_dtw_cv_by_fold.csv |
+| Random Forest | 555,546.5 | 0.548 | no | origin/kla@90027ac:workspace/harris/classical_ml/team_report/final_test_svm_rf.csv column size_kb = len(pickle.dumps(model)) / 1024 (pickled scikit-learn pipeline, as reported) |
+| CNN design TC-ResNet (hollow dot) | 486.7 | 0.913 | yes | 124,606 params × 4 bytes / 1024, `results/cnn/cnn_designs.csv` |
+| CNN design DS-CNN (hollow dot) | 301.6 | 0.906 | yes | 77,206 params × 4 bytes / 1024, `results/cnn/cnn_designs.csv` |
+| CNN design Plain CNN (hollow dot) | 1,170.6 | 0.878 | no | 299,670 params × 4 bytes / 1024, `results/cnn/cnn_designs.csv` |
+
+KB = 1,024 bytes. Weights only (no activations, features or code).
 
 ### Per-class test F1 (chart 6)
 

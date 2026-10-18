@@ -8,6 +8,7 @@
   "test_results.fit_time_s": "not saved (final retrain time not recorded)",
   "test_results.predict_time_s": "not saved",
   "test_predictions": "origin/workspace/supanut@e891191:workspace/supanut/cnn/final/tc_resnet/test_predictions.csv",
+  "test_results.size_kb": "124,606 params x 4 bytes (float32) / 1024; params from origin/workspace/supanut@e891191:workspace/supanut/cnn/final/comparison.csv (same value in test_scores.csv)",
   "excluded": "final/prefer/ (picked for model size, not by the protocol)",
   "checks": "selected = highest mean CV macro-F1 of all 24 configs; test metrics re-computed from predictions match",
   "cnn_designs.csv": "origin/workspace/supanut@e891191:workspace/supanut/cnn/final/comparison.csv"

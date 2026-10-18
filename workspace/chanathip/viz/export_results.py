@@ -45,7 +45,7 @@ CV_COLS = ["model", "setting_id", "params", "fold", *METRICS, "fit_time_s"]
 TEST_COLS = ["model", "setting_id", "params", *METRICS, "fit_time_s", "predict_time_s"]
 # extra columns, after the required ones: how big / which evaluation set, and inference speed
 CV_EXTRA = ["n_eval", "eval_set"]
-TEST_EXTRA = ["ms_per_clip", "n_test", "eval_set"]
+TEST_EXTRA = ["ms_per_clip", "n_test", "eval_set", "size_kb"]          # size: KB = 1,024 bytes
 
 FULL_FOLD = "full validation fold"
 FULL_TEST = "full test.csv (5,782 clips)"
@@ -158,8 +158,12 @@ def export_cnn():
     re = scores(p.true, p.pred)
     for m in METRICS:
         check_close(re[m], ts[m], f"CNN test {m}")
+    designs = read_csv(CNN_REF, f"{CNN_DIR}/final/comparison.csv").set_index("model")
+    n_params = int(designs.loc[design, "params"])
+    assert n_params == int(ts.params), "CNN params differ between comparison.csv and test_scores.csv"
     test = {"model": model, "setting_id": sid, "params": json.dumps(final["config"]), **{m: ts[m] for m in METRICS},
-            "ms_per_clip": ts.ms_per_clip, "n_test": int(ts.n_eval), "eval_set": FULL_TEST}
+            "ms_per_clip": ts.ms_per_clip, "n_test": int(ts.n_eval), "eval_set": FULL_TEST,
+            "size_kb": n_params * 4 / 1024}
     preds = pd.DataFrame({"model": model, "sample_id": p.file, "y_true": p.true, "y_pred": p.pred})
     sources = {
         "cv_results (all 4 metrics, fit_time_s, n_eval)": src(CNN_REF, f"{CNN_DIR}/<design>/results/runs/<config>/folds.csv"),
@@ -171,6 +175,8 @@ def export_cnn():
         "test_results.fit_time_s": "not saved (final retrain time not recorded)",
         "test_results.predict_time_s": "not saved",
         "test_predictions": src(CNN_REF, pred_path),
+        "test_results.size_kb": f"{n_params:,} params x 4 bytes (float32) / 1024; params from "
+        + src(CNN_REF, f"{CNN_DIR}/final/comparison.csv") + " (same value in test_scores.csv)",
         "excluded": "final/prefer/ (picked for model size, not by the protocol)",
         "checks": "selected = highest mean CV macro-F1 of all 24 configs; test metrics re-computed from predictions match",
     }
@@ -226,7 +232,8 @@ def export_classical(model, grid_file, nested_file, final_name, keys, label):
     for m in METRICS:
         check_close(re[m], final[m], f"{model} test {m}")
     test = {"model": model, "setting_id": sid, "params": json.dumps(sel), **{m: final[m] for m in METRICS},
-            "ms_per_clip": final.ms_per_clip, "n_test": int(final.n_test), "eval_set": FULL_TEST}
+            "ms_per_clip": final.ms_per_clip, "n_test": int(final.n_test), "eval_set": FULL_TEST,
+            "size_kb": final.size_kb}
     preds = pd.DataFrame({"model": model, "sample_id": preds_raw.file, "y_true": preds_raw.label,
                           "y_pred": preds_raw[col]})
     missing = [f"{sid} fold {k}" for k in range(5) if f"{sid} fold {k}" not in filled]
@@ -241,6 +248,8 @@ def export_classical(model, grid_file, nested_file, final_name, keys, label):
         "test_results (4 metrics, ms_per_clip, n_test)": src(KLA_REF, f"{KLA_DIR}/final_test_svm_rf.csv"),
         "test_results.ms_per_clip note": "batch predict on precomputed MFCC stats (evaluate.ms_per_clip, 200 clips)",
         "test_results.fit_time_s / predict_time_s": "not saved",
+        "test_results.size_kb": src(KLA_REF, f"{KLA_DIR}/final_test_svm_rf.csv")
+        + " column size_kb = len(pickle.dumps(model)) / 1024 (pickled scikit-learn pipeline, as reported)",
         "test_predictions": src(KLA_REF, f"{KLA_DIR}/final_test_predictions_svm_rf.csv") + f" (column `{col}`)",
         "checks": "selected = highest mean CV macro-F1 of the grid; test metrics re-computed from predictions match",
     }
@@ -258,6 +267,7 @@ def rf_label(p):
 
 # ---------------------------------------------------------------- DTW + 1-NN (ชิง)
 DTW_SUBSET_CV = "balanced subset, 20 clips/class of the fold"
+TEMPLATE_BYTES = 13 * 101 * 4          # one template: 13 MFCC x 101 frames, float32 = 5,252 bytes
 DTW_SUBSET_TEST = "balanced 2,012-clip subset of test.csv (up to 100/class)"
 
 
@@ -276,7 +286,10 @@ def export_dtw():
     check_selected(cv, sid, model)
     test = {"model": model, "setting_id": sid, "params": json.dumps({"templates_per_class": int(t.templates_per_class), "k": 1}),
             "macro_f1": t.macro_f1, "accuracy": t.accuracy, "macro_precision": t.precision,
-            "macro_recall": t.recall, "n_test": int(t.n_test), "eval_set": DTW_SUBSET_TEST}
+            "macro_recall": t.recall, "n_test": int(t.n_test), "eval_set": DTW_SUBSET_TEST,
+            "size_kb": int(t.n_templates) * TEMPLATE_BYTES / 1024}
+    cv100 = raw[raw.templates_per_class == int(t.templates_per_class)].memory_kb
+    assert abs(cv100.max() - test["size_kb"]) < 1e-6, "DTW size differs from the memory_kb saved by the owner"
     sources = {
         "cv_results (4 metrics, n_eval)": src(DTW_REF, cv_path) + " (columns precision/recall = macro precision/recall)",
         "cv_results.eval_set": "each validation fold reduced to a balanced subset of 20 clips/class (about 440 clips)",
@@ -284,6 +297,9 @@ def export_dtw():
         "test_results (4 metrics, n_test)": src(DTW_REF, test_path),
         "test_results.eval_set": "small_subset(test, 100, seed=1) = 2,012 clips, NOT the full 5,782-clip test set",
         "test_results.ms_per_clip": "not measured on test (CV timings are on one laptop core), left empty",
+        "test_results.size_kb": f"{int(t.n_templates):,} templates (n_templates in " + src(DTW_REF, test_path)
+        + f") x {TEMPLATE_BYTES:,} bytes (13 MFCC x 101 frames x 4 bytes float32) / 1024; equals memory_kb "
+        "for 100/class in results_dtw_cv_by_fold.csv",
         "test_predictions": "not saved - pending the full-test rerun (dtw_full_test.py)",
         "checks": "selected = highest mean CV macro-F1 (100/class, the largest value tried)",
     }
