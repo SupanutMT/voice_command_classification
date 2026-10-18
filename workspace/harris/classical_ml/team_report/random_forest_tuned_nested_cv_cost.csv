@@ -1,0 +1,2 @@
+model,family,size_kb,size_note,ms_per_clip,params
+Random Forest tuned (nested CV),Random Forest,447829.58203125,pickled model,0.14472345903050154,

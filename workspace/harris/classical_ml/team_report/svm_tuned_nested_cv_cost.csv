@@ -1,0 +1,2 @@
+model,family,size_kb,size_note,ms_per_clip,params
+SVM tuned (nested CV),SVM,7226.7841796875,pickled model,0.9237065418856218,
