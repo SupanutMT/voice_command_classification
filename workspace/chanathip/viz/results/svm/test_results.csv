@@ -1,0 +1,2 @@
+model,setting_id,params,macro_f1,accuracy,macro_precision,macro_recall,fit_time_s,predict_time_s,ms_per_clip,n_test,eval_set
+SVM,"C=30, γ=0.003","{""C"": 30, ""gamma"": 0.003}",0.640201567428635,0.677101349014182,0.6276316672477342,0.6683628909262052,,,1.0796279201167636,5782,"full test.csv (5,782 clips)"

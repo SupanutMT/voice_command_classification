@@ -1,0 +1,14 @@
+{
+  "cv_results (all 4 metrics, fit_time_s, n_eval)": "origin/workspace/supanut@e891191:workspace/supanut/cnn/<design>/results/runs/<config>/folds.csv",
+  "cv_results.params": "origin/workspace/supanut@e891191:workspace/supanut/cnn/<design>/results/runs/<config>/config.json",
+  "cv_results.fit_time_s note": "column `seconds` = training + predicting the validation fold, GPU (RTX 5060)",
+  "selected setting": "origin/workspace/supanut@e891191:workspace/supanut/cnn/final/final_config.json",
+  "test_results (4 metrics, ms_per_clip, n_test)": "origin/workspace/supanut@e891191:workspace/supanut/cnn/final/tc_resnet/test_scores.csv",
+  "test_results.ms_per_clip note": "CPU, one clip at a time, log-mel already computed",
+  "test_results.fit_time_s": "not saved (final retrain time not recorded)",
+  "test_results.predict_time_s": "not saved",
+  "test_predictions": "origin/workspace/supanut@e891191:workspace/supanut/cnn/final/tc_resnet/test_predictions.csv",
+  "excluded": "final/prefer/ (picked for model size, not by the protocol)",
+  "checks": "selected = highest mean CV macro-F1 of all 24 configs; test metrics re-computed from predictions match",
+  "cnn_designs.csv": "origin/workspace/supanut@e891191:workspace/supanut/cnn/final/comparison.csv"
+}

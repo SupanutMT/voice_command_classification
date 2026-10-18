@@ -1,0 +1,4 @@
+model,config,cv_macro_f1_mean,cv_macro_f1_std,test_macro_f1,test_accuracy,test_macro_precision,test_macro_recall,params,size_kb,ms_per_clip,chosen_by_cv
+ds_cnn,w128_d4_drop0.2_lr0.003_noaug,0.899,0.0051,0.9061,0.9161,0.9056,0.908,77206,301.5859,1.8697,
+plain_cnn,w128_d3_drop0.2_lr0.003_noaug,0.8658,0.0092,0.8777,0.889,0.8695,0.89,299670,1170.5859,2.1712,
+tc_resnet,w24_d3_drop0.2_lr0.003_noaug,0.9125,0.0086,0.9133,0.9222,0.9109,0.9163,124606,486.7422,0.8144,yes
