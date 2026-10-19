@@ -1,22 +1,11 @@
 {
-  "cv_results.macro_f1 (every setting, every fold)": "origin/kla@90027ac:workspace/harris/classical_ml/team_report/svm_grid_5fold.csv",
-  "cv_results accuracy/macro_precision/macro_recall": "origin/kla@90027ac:workspace/harris/classical_ml/team_report/svm_tuned_nested_cv_folds.csv - only folds where the nested-CV outer fold used the same setting (identical macro-F1)",
-  "cv_results 4-metric rows filled": [
-    "C=30, γ=0.003 fold 0",
-    "C=30, γ=0.003 fold 1",
-    "C=30, γ=0.003 fold 2",
-    "C=30, γ=0.003 fold 3",
-    "C=100, γ=0.003 fold 4"
-  ],
-  "cv_results 4-metric rows EMPTY for the selected setting": [
-    "C=30, γ=0.003 fold 4"
-  ],
+  "cv_results (4 metrics, every setting, every fold)": "origin/kla@a82841c:workspace/harris/classical_ml/team_report/svm_grid_5fold_all_metrics_per_fold.csv (macro-F1 checked equal to svm_grid_5fold.csv)",
   "cv_results.fit_time_s": "not saved",
-  "cv_results.n_eval": "origin/kla@90027ac:workspace/harris/classical_ml/team_report/svm_tuned_nested_cv_folds.csv",
-  "test_results (4 metrics, ms_per_clip, n_test)": "origin/kla@90027ac:workspace/harris/classical_ml/team_report/final_test_svm_rf.csv",
+  "cv_results.n_eval": "origin/kla@a82841c:workspace/harris/classical_ml/team_report/svm_tuned_nested_cv_folds.csv (fold sizes)",
+  "test_results (4 metrics, ms_per_clip, n_test)": "origin/kla@a82841c:workspace/harris/classical_ml/team_report/final_test_svm_rf.csv",
   "test_results.ms_per_clip note": "batch predict on precomputed MFCC stats (evaluate.ms_per_clip, 200 clips)",
   "test_results.fit_time_s / predict_time_s": "not saved",
-  "test_results.size_kb": "origin/kla@90027ac:workspace/harris/classical_ml/team_report/final_test_svm_rf.csv column size_kb = len(pickle.dumps(model)) / 1024 (pickled scikit-learn pipeline, as reported)",
-  "test_predictions": "origin/kla@90027ac:workspace/harris/classical_ml/team_report/final_test_predictions_svm_rf.csv (column `svm`)",
+  "test_results.size_kb": "origin/kla@a82841c:workspace/harris/classical_ml/team_report/final_test_svm_rf.csv column size_kb = len(pickle.dumps(model)) / 1024 (pickled scikit-learn pipeline, as reported)",
+  "test_predictions": "origin/kla@a82841c:workspace/harris/classical_ml/team_report/final_test_predictions_svm_rf.csv (column `svm`)",
   "checks": "selected = highest mean CV macro-F1 of the grid; test metrics re-computed from predictions match"
 }

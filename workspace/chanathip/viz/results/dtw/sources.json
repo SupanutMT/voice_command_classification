@@ -6,6 +6,6 @@
   "test_results.eval_set": "small_subset(test, 100, seed=1) = 2,012 clips, NOT the full 5,782-clip test set",
   "test_results.ms_per_clip": "not measured on test (CV timings are on one laptop core), left empty",
   "test_results.size_kb": "2,200 templates (n_templates in origin/chingching@d4ec845:workspace/paphada/dtw_knn/results_dtw_final_test.csv) x 5,252 bytes (13 MFCC x 101 frames x 4 bytes float32) / 1024; equals memory_kb for 100/class in results_dtw_cv_by_fold.csv",
-  "test_predictions": "not saved - pending the full-test rerun (dtw_full_test.py)",
+  "test_predictions": "not saved by the owner",
   "checks": "selected = highest mean CV macro-F1 (100/class, the largest value tried)"
 }

@@ -33,7 +33,7 @@ OUT = ROOT / "results"
 # the commits audited on 18 Oct 2026. If a teammate's folder here differs from its audited commit
 # (e.g. after merging a newer push), the export stops: re-audit, then update the commit here.
 CNN_REF, CNN_DIR = "e891191", "workspace/supanut/cnn"                         # origin/workspace/supanut
-KLA_REF, KLA_DIR = "90027ac", "workspace/harris/classical_ml/team_report"     # origin/kla
+KLA_REF, KLA_DIR = "a82841c", "workspace/harris/classical_ml/team_report"     # origin/kla
 DTW_REF, DTW_DIR = "d4ec845", "workspace/paphada/dtw_knn"                     # origin/chingching
 BRANCH = {CNN_REF: "origin/workspace/supanut", KLA_REF: "origin/kla", DTW_REF: "origin/chingching"}
 
@@ -195,9 +195,12 @@ def export_cnn_designs():
 
 
 # ---------------------------------------------------------------- SVM and Random Forest (กล้า)
-def export_classical(model, grid_file, nested_file, final_name, keys, label):
+def export_classical(model, grid_file, per_fold_file, nested_file, final_name, keys, label):
     grid = read_csv(KLA_REF, f"{KLA_DIR}/{grid_file}")
-    nested = read_csv(KLA_REF, f"{KLA_DIR}/{nested_file}").set_index("fold")
+    per_fold = read_csv(KLA_REF, f"{KLA_DIR}/{per_fold_file}")
+    per_fold["key"] = per_fold[keys].astype(str).agg("|".join, axis=1)
+    per_fold = per_fold.set_index(["key", "fold"])
+    nested = read_csv(KLA_REF, f"{KLA_DIR}/{nested_file}").set_index("fold")      # only for fold sizes
     final = read_csv(KLA_REF, f"{KLA_DIR}/final_test_svm_rf.csv").set_index("model").loc[final_name]
     preds_raw = read_csv(KLA_REF, f"{KLA_DIR}/final_test_predictions_svm_rf.csv")
 
@@ -208,20 +211,19 @@ def export_classical(model, grid_file, nested_file, final_name, keys, label):
         except ValueError:
             return v
 
-    rows, filled = [], []
+    grid["key"] = grid[keys].astype(str).agg("|".join, axis=1)      # per column, so 30 stays "30" (not "30.0")
+    rows = []
     for _, g in grid.iterrows():
         params = {k: value(k, g[k]) for k in keys}
         sid = label(params)
+        key = g["key"]
         for fold in range(5):
-            f1 = g[f"fold {fold}"]
-            row = {"model": model, "setting_id": sid, "params": json.dumps(params), "fold": fold, "macro_f1": f1,
-                   "n_eval": int(nested.loc[fold, "n_eval"]), "eval_set": FULL_FOLD}
-            # nested-CV outer folds hold all 4 metrics, but only where they used this same setting:
-            # same macro-F1 to 1e-12 means same model and same predictions
-            if abs(nested.loc[fold, "macro_f1"] - f1) < 1e-12:
-                row.update({m: nested.loc[fold, m] for m in ["accuracy", "macro_precision", "macro_recall"]})
-                filled.append(f"{sid} fold {fold}")
-            rows.append(row)
+            f = per_fold.loc[(key, fold)]
+            # all 4 metrics per fold come from the per-fold file; its macro-F1 must equal the grid table's
+            check_close(f.macro_f1, g[f"fold {fold}"], f"{model} {sid} fold {fold} macro-F1 vs grid")
+            rows.append({"model": model, "setting_id": sid, "params": json.dumps(params), "fold": fold,
+                         **{m: f[m] for m in METRICS}, "n_eval": int(nested.loc[fold, "n_eval"]),
+                         "eval_set": FULL_FOLD})
     cv = pd.DataFrame(rows)
 
     sel = ast.literal_eval(final.setting)          # "{'C': 30, 'gamma': 0.003}"
@@ -236,15 +238,11 @@ def export_classical(model, grid_file, nested_file, final_name, keys, label):
             "size_kb": final.size_kb}
     preds = pd.DataFrame({"model": model, "sample_id": preds_raw.file, "y_true": preds_raw.label,
                           "y_pred": preds_raw[col]})
-    missing = [f"{sid} fold {k}" for k in range(5) if f"{sid} fold {k}" not in filled]
     sources = {
-        "cv_results.macro_f1 (every setting, every fold)": src(KLA_REF, f"{KLA_DIR}/{grid_file}"),
-        "cv_results accuracy/macro_precision/macro_recall": src(KLA_REF, f"{KLA_DIR}/{nested_file}")
-        + " - only folds where the nested-CV outer fold used the same setting (identical macro-F1)",
-        "cv_results 4-metric rows filled": filled,
-        "cv_results 4-metric rows EMPTY for the selected setting": missing,
+        "cv_results (4 metrics, every setting, every fold)": src(KLA_REF, f"{KLA_DIR}/{per_fold_file}")
+        + f" (macro-F1 checked equal to {grid_file})",
         "cv_results.fit_time_s": "not saved",
-        "cv_results.n_eval": src(KLA_REF, f"{KLA_DIR}/{nested_file}"),
+        "cv_results.n_eval": src(KLA_REF, f"{KLA_DIR}/{nested_file}") + " (fold sizes)",
         "test_results (4 metrics, ms_per_clip, n_test)": src(KLA_REF, f"{KLA_DIR}/final_test_svm_rf.csv"),
         "test_results.ms_per_clip note": "batch predict on precomputed MFCC stats (evaluate.ms_per_clip, 200 clips)",
         "test_results.fit_time_s / predict_time_s": "not saved",
@@ -300,7 +298,7 @@ def export_dtw():
         "test_results.size_kb": f"{int(t.n_templates):,} templates (n_templates in " + src(DTW_REF, test_path)
         + f") x {TEMPLATE_BYTES:,} bytes (13 MFCC x 101 frames x 4 bytes float32) / 1024; equals memory_kb "
         "for 100/class in results_dtw_cv_by_fold.csv",
-        "test_predictions": "not saved - pending the full-test rerun (dtw_full_test.py)",
+        "test_predictions": "not saved by the owner",
         "checks": "selected = highest mean CV macro-F1 (100/class, the largest value tried)",
     }
     write(model, cv, test, None, sources)
@@ -310,7 +308,9 @@ if __name__ == "__main__":
     check_audited()
     export_cnn()
     export_cnn_designs()
-    export_classical("SVM", "svm_grid_5fold.csv", "svm_tuned_nested_cv_folds.csv", "SVM", ["C", "gamma"], svm_label)
-    export_classical("Random Forest", "rf_grid_5fold.csv", "random_forest_tuned_nested_cv_folds.csv",
-                     "Random Forest", ["min_samples_leaf", "max_features"], rf_label)
+    export_classical("SVM", "svm_grid_5fold.csv", "svm_grid_5fold_all_metrics_per_fold.csv",
+                     "svm_tuned_nested_cv_folds.csv", "SVM", ["C", "gamma"], svm_label)
+    export_classical("Random Forest", "rf_grid_5fold.csv", "rf_grid_5fold_all_metrics_per_fold.csv",
+                     "random_forest_tuned_nested_cv_folds.csv", "Random Forest", ["min_samples_leaf", "max_features"],
+                     rf_label)
     export_dtw()
